@@ -1,0 +1,9 @@
+services:
+  - type: web
+    name: detector-ia-salud-mental
+    runtime: python
+    buildCommand: pip install -r requirements.txt
+    startCommand: python main.py
+    envVars:
+      - key: PORT
+        generateValue: false   # Render lo inyecta automáticamente

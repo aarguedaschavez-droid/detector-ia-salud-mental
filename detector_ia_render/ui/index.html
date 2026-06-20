@@ -1,0 +1,919 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>DetectorIA — Salud Mental</title>
+<style>
+  :root {
+    --bg:        #0d1117;
+    --bg2:       #161b22;
+    --bg3:       #1f2937;
+    --border:    #30363d;
+    --text:      #e6edf3;
+    --text2:     #8b949e;
+    --text3:     #484f58;
+    --blue:      #58a6ff;
+    --blue-bg:   #1f3a5c;
+    --green:     #3fb950;
+    --green-bg:  #1a3328;
+    --orange:    #d29922;
+    --orange-bg: #3d2f0c;
+    --red:       #f85149;
+    --red-bg:    #3d1515;
+    --teal:      #39d0d8;
+    --gray:      #6e7681;
+    --purple:    #bc8cff;
+    --radius:    10px;
+    --radius-sm: 6px;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    font-size: 14px;
+    line-height: 1.6;
+  }
+
+  /* ── Layout ── */
+  .shell { display: flex; flex-direction: column; min-height: 100vh; }
+
+  header {
+    background: var(--bg2);
+    border-bottom: 1px solid var(--border);
+    padding: 0 24px;
+    height: 56px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    position: sticky;
+    top: 0;
+    z-index: 10;
+  }
+  .logo {
+    width: 32px; height: 32px;
+    border-radius: var(--radius-sm);
+    background: var(--blue-bg);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 18px;
+  }
+  header h1 { font-size: 15px; font-weight: 600; color: var(--text); }
+  header p  { font-size: 12px; color: var(--text2); margin-top: 1px; }
+  .pulse-dot {
+    width: 8px; height: 8px; border-radius: 50%;
+    background: var(--green);
+    margin-left: auto;
+    animation: blink 2s infinite;
+  }
+  @keyframes blink { 0%,100%{opacity:1} 50%{opacity:.3} }
+  .pulse-label { font-size: 11px; color: var(--text2); }
+
+  nav {
+    background: var(--bg2);
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    padding: 0 24px;
+  }
+  .nav-btn {
+    padding: 12px 18px;
+    font-size: 13px;
+    font-weight: 400;
+    color: var(--text2);
+    background: transparent;
+    border: none;
+    border-bottom: 2px solid transparent;
+    cursor: pointer;
+    transition: color .15s, border-color .15s;
+    display: flex; align-items: center; gap: 6px;
+  }
+  .nav-btn:hover { color: var(--text); }
+  .nav-btn.active { color: var(--blue); border-bottom-color: var(--blue); font-weight: 500; }
+
+  main { flex: 1; padding: 24px; max-width: 900px; margin: 0 auto; width: 100%; }
+
+  .panel { display: none; flex-direction: column; gap: 18px; }
+  .panel.active { display: flex; }
+
+  /* ── Cards ── */
+  .card {
+    background: var(--bg2);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 18px 20px;
+  }
+  .card-title {
+    font-size: 12px;
+    font-weight: 500;
+    color: var(--text2);
+    text-transform: uppercase;
+    letter-spacing: .06em;
+    margin-bottom: 14px;
+    display: flex; align-items: center; gap: 7px;
+  }
+
+  /* ── Metric grid ── */
+  .metric-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; }
+  .metric {
+    background: var(--bg3);
+    border-radius: var(--radius-sm);
+    padding: 12px 14px;
+  }
+  .metric .label { font-size: 11px; color: var(--text2); margin-bottom: 4px; }
+  .metric .val   { font-size: 22px; font-weight: 600; color: var(--text); }
+  .metric .unit  { font-size: 11px; font-weight: 400; color: var(--text2); }
+
+  /* ── Textarea ── */
+  textarea {
+    width: 100%;
+    min-height: 120px;
+    background: var(--bg3);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    color: var(--text);
+    font-family: inherit;
+    font-size: 15px;
+    line-height: 1.65;
+    padding: 12px 14px;
+    resize: vertical;
+    transition: border-color .15s;
+  }
+  textarea:focus { outline: none; border-color: var(--blue); }
+  textarea::placeholder { color: var(--text3); }
+
+  /* ── Button ── */
+  .btn {
+    padding: 10px 20px;
+    background: var(--blue);
+    color: #0d1117;
+    font-size: 14px;
+    font-weight: 600;
+    border: none;
+    border-radius: var(--radius-sm);
+    cursor: pointer;
+    width: 100%;
+    transition: opacity .15s;
+    display: flex; align-items: center; justify-content: center; gap: 8px;
+  }
+  .btn:hover   { opacity: .88; }
+  .btn:disabled { opacity: .35; cursor: not-allowed; }
+
+  /* ── Emotion bars ── */
+  .bar-row { display: flex; align-items: center; gap: 10px; margin-bottom: 8px; }
+  .bar-label { font-size: 12px; color: var(--text2); width: 88px; flex-shrink: 0; }
+  .bar-track { flex: 1; height: 7px; background: var(--bg3); border-radius: 4px; overflow: hidden; }
+  .bar-fill  { height: 100%; border-radius: 4px; transition: width .55s ease; }
+  .bar-pct   { font-size: 11px; color: var(--text2); width: 34px; text-align: right; }
+
+  /* ── Badges ── */
+  .badge {
+    font-size: 12px; font-weight: 500;
+    padding: 3px 10px;
+    border-radius: 20px;
+    display: inline-flex; align-items: center; gap: 5px;
+  }
+  .badge-blue   { background: var(--blue-bg);   color: var(--blue); }
+  .badge-green  { background: var(--green-bg);  color: var(--green); }
+  .badge-orange { background: var(--orange-bg); color: var(--orange); }
+  .badge-red    { background: var(--red-bg);    color: var(--red); }
+  .badge-gray   { background: var(--bg3);       color: var(--text2); }
+
+  /* ── Alert banners ── */
+  .alert {
+    padding: 10px 14px;
+    border-radius: var(--radius-sm);
+    font-size: 13px;
+    display: flex; align-items: flex-start; gap: 10px;
+    border-left: 3px solid;
+  }
+  .alert-high   { background: var(--red-bg);    color: var(--red);    border-color: var(--red); }
+  .alert-med    { background: var(--orange-bg); color: var(--orange); border-color: var(--orange); }
+  .alert-low    { background: var(--green-bg);  color: var(--green);  border-color: var(--green); }
+  .alert-info   { background: var(--blue-bg);   color: var(--blue);   border-color: var(--blue); }
+
+  /* ── Insight list ── */
+  .insight-list { list-style: none; display: flex; flex-direction: column; gap: 7px; }
+  .insight-item {
+    display: flex; gap: 10px; align-items: flex-start;
+    padding: 9px 12px;
+    background: var(--bg3);
+    border-radius: var(--radius-sm);
+    font-size: 13px;
+    color: var(--text2);
+  }
+  .insight-arrow { color: var(--blue); font-size: 13px; margin-top: 1px; flex-shrink: 0; }
+
+  /* ── Mouse canvas ── */
+  #mouseCanvas {
+    display: block;
+    width: 100%;
+    height: 200px;
+    background: var(--bg3);
+    border-radius: var(--radius-sm);
+    cursor: crosshair;
+    border: 1px solid var(--border);
+  }
+
+  /* ── History list ── */
+  .hist-item {
+    display: flex; align-items: center; gap: 12px;
+    padding: 10px 14px;
+    background: var(--bg3);
+    border-radius: var(--radius-sm);
+    font-size: 13px;
+  }
+  .hist-time  { font-size: 11px; color: var(--text3); min-width: 42px; }
+  .hist-score { margin-left: auto; font-size: 12px; color: var(--text2); }
+
+  /* ── Summary panel ── */
+  .sum-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+  .sum-card { background: var(--bg3); border-radius: var(--radius-sm); padding: 14px 16px; }
+  .sum-card .num  { font-size: 28px; font-weight: 600; color: var(--text); }
+  .sum-card .lbl  { font-size: 11px; color: var(--text2); margin-top: 2px; }
+
+  /* ── Spinner ── */
+  .spinner {
+    width: 20px; height: 20px;
+    border: 2px solid var(--border);
+    border-top-color: var(--blue);
+    border-radius: 50%;
+    animation: spin .7s linear infinite;
+    display: inline-block;
+  }
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  .placeholder {
+    text-align: center;
+    padding: 36px 20px;
+    color: var(--text3);
+    font-size: 14px;
+    line-height: 1.8;
+  }
+  .placeholder svg { display: block; margin: 0 auto 10px; opacity: .35; }
+
+  /* ── Result header ── */
+  .result-header {
+    display: flex; align-items: center; gap: 10px;
+    margin-bottom: 16px;
+    padding-bottom: 14px;
+    border-bottom: 1px solid var(--border);
+  }
+  .emotion-icon { font-size: 26px; }
+
+  /* ── Intervention cards ── */
+  .intervention {
+    background: var(--bg3);
+    border-radius: var(--radius-sm);
+    padding: 12px 14px;
+    margin-bottom: 8px;
+  }
+  .intervention h4 { font-size: 13px; font-weight: 500; color: var(--text); margin-bottom: 6px; }
+  .intervention ol { padding-left: 18px; }
+  .intervention ol li { font-size: 12px; color: var(--text2); margin-bottom: 3px; }
+  .intervention .meta { font-size: 11px; color: var(--text3); margin-top: 6px; }
+
+  .divider { height: 1px; background: var(--border); margin: 6px 0; }
+
+  .log-form { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+  .log-form label { font-size: 12px; color: var(--text2); }
+  .log-form input[type=range] { width: 120px; accent-color: var(--blue); }
+  .log-form .range-val { font-size: 13px; font-weight: 500; color: var(--blue); min-width: 16px; }
+  .log-form textarea { min-height: 60px; font-size: 13px; }
+  .btn-sm {
+    padding: 7px 16px;
+    background: var(--blue-bg);
+    color: var(--blue);
+    border: 1px solid var(--blue);
+    border-radius: var(--radius-sm);
+    font-size: 13px;
+    font-weight: 500;
+    cursor: pointer;
+    flex-shrink: 0;
+  }
+  .btn-sm:hover { background: var(--blue); color: #0d1117; }
+
+  @media (max-width: 600px) {
+    .metric-grid { grid-template-columns: repeat(2, 1fr); }
+    .sum-grid    { grid-template-columns: repeat(2, 1fr); }
+    header h1    { font-size: 13px; }
+  }
+</style>
+</head>
+<body>
+<div class="shell">
+
+  <!-- Header -->
+  <header>
+    <div class="logo">🧠</div>
+    <div>
+      <h1>DetectorIA — Salud Mental</h1>
+      <p>Detección temprana mediante análisis de comportamiento y emociones</p>
+    </div>
+    <span class="pulse-dot"></span>
+    <span class="pulse-label">Activo</span>
+  </header>
+
+  <!-- Nav -->
+  <nav>
+    <button class="nav-btn active" onclick="switchTab('escritura', this)">✍️ Escritura</button>
+
+    <button class="nav-btn"        onclick="switchTab('resumen', this)">📊 Resumen</button>
+    <button class="nav-btn"        onclick="switchTab('historial', this)">🕒 Historial</button>
+  </nav>
+
+  <main>
+
+    <!-- ─── Panel: Escritura ─── -->
+    <div id="panel-escritura" class="panel active">
+
+      <div class="card">
+        <div class="card-title" style="justify-content:space-between">
+          <span>💬 ¿Cómo te sientes hoy?</span>
+          <button onclick="resetSession()" style="font-size:11px;padding:3px 10px;background:var(--bg3);color:var(--text2);border:1px solid var(--border);border-radius:var(--radius-sm);cursor:pointer" title="Borrar y empezar de nuevo">↺ Nueva sesión</button>
+        </div>
+        <textarea id="textInput"
+          placeholder="Escribe libremente... El sistema analiza el texto y tu patrón de escritura en tiempo real."
+          oninput="onInput()" onkeydown="onKeyDown(event)" onkeyup="onKeyUp(event)"></textarea>
+      </div>
+
+      <div class="card">
+        <div class="card-title">
+          <span class="pulse-dot" style="margin:0"></span>
+          Sensores de escritura en vivo
+        </div>
+        <div class="metric-grid">
+          <div class="metric">
+            <div class="label">⚡ Velocidad</div>
+            <div class="val" id="m-wpm">0 <span class="unit">WPM</span></div>
+          </div>
+          <div class="metric">
+            <div class="label">⏸ Pausa máx.</div>
+            <div class="val" id="m-pause">0 <span class="unit">ms</span></div>
+          </div>
+          <div class="metric">
+            <div class="label">⌫ Borrados</div>
+            <div class="val" id="m-back">0</div>
+          </div>
+          <div class="metric">
+            <div class="label">🔘 Presión sim.</div>
+            <div class="val" id="m-press">— <span class="unit">ms</span></div>
+          </div>
+        </div>
+      </div>
+
+      <button class="btn" id="btnAnalyze" onclick="analyzeAll()" disabled>
+        <span id="btnLabel">🔍 Analizar ahora</span>
+      </button>
+
+      <div id="resultSection">
+        <div class="placeholder">
+          <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+            <path d="M9.663 17h4.673M12 3v1m6.364 1.636l-.707.707M21 12h-1M4 12H3m3.343-5.657l-.707-.707m2.828 9.9a5 5 0 117.072 0l-.548.547A3.374 3.374 0 0014 18.469V19a2 2 0 11-4 0v-.531c0-.895-.356-1.754-.988-2.386l-.548-.547z"/>
+          </svg>
+          Escribe al menos 10 palabras para activar el análisis completo
+        </div>
+      </div>
+    </div>
+
+
+
+    <!-- ─── Panel: Resumen ─── -->
+    <div id="panel-resumen" class="panel">
+      <div id="summaryContent">
+        <div class="placeholder">
+          <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+            <path d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"/>
+          </svg>
+          Cargando resumen...
+        </div>
+      </div>
+    </div>
+
+    <!-- ─── Panel: Historial ─── -->
+    <div id="panel-historial" class="panel">
+      <div class="card">
+        <div class="card-title">🕒 Sesiones registradas</div>
+        <div id="histList">
+          <div class="placeholder" style="padding:20px 0">
+            Aún no hay sesiones. Realiza un análisis desde la pestaña Escritura.
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </main>
+</div>
+
+<script>
+// En producción (Render) las llamadas van al mismo dominio, sin puerto fijo.
+const API = "";
+
+// ── Tab switching ──────────────────────────────────────────────────────────────
+function switchTab(name, btn) {
+  document.querySelectorAll(".panel").forEach(p => p.classList.remove("active"));
+  document.querySelectorAll(".nav-btn").forEach(b => b.classList.remove("active"));
+  document.getElementById("panel-" + name).classList.add("active");
+  btn.classList.add("active");
+  if (name === "resumen") loadSummary();
+}
+
+// ── Keyboard biometrics ───────────────────────────────────────────────────────
+let startTime = null, lastKeyTime = null, maxPause = 0;
+let backspaces = 0, pressDurations = [], keyDownTimes = {};
+let sessionActive = false;
+
+// Limpia TODOS los contadores y la UI para empezar sesión fresca
+function resetSession() {
+  startTime = null; lastKeyTime = null; maxPause = 0;
+  backspaces = 0; pressDurations = []; keyDownTimes = {};
+  sessionActive = false;
+  document.getElementById("textInput").value = "";
+  document.getElementById("btnAnalyze").disabled = true;
+  document.getElementById("btnLabel").innerHTML = "🔍 Analizar ahora";
+  document.getElementById("m-wpm").innerHTML    = `0 <span class="unit">WPM</span>`;
+  document.getElementById("m-pause").innerHTML  = `0 <span class="unit">ms</span>`;
+  document.getElementById("m-back").textContent = "0";
+  document.getElementById("m-press").innerHTML  = `— <span class="unit">ms</span>`;
+  document.getElementById("resultSection").innerHTML = `
+    <div class="placeholder">
+      <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+        <path d="M9.663 17h4.673M12 3v1m6.364 1.636l-.707.707M21 12h-1M4 12H3m3.343-5.657l-.707-.707m2.828 9.9a5 5 0 117.072 0l-.548.547A3.374 3.374 0 0014 18.469V19a2 2 0 11-4 0v-.531c0-.895-.356-1.754-.988-2.386l-.548-.547z"/>
+      </svg>
+      Sesión reiniciada — escribe al menos 10 palabras para analizar
+    </div>`;
+  lastAnalysis = null;
+}
+
+function onKeyDown(e) {
+  const now = Date.now();
+  // Si el textarea está vacío y empiezan a escribir, es una nueva sesión
+  if (!sessionActive) {
+    startTime = now;
+    lastKeyTime = null;
+    maxPause = 0;
+    backspaces = 0;
+    pressDurations = [];
+    keyDownTimes = {};
+    sessionActive = true;
+  }
+  if (lastKeyTime) {
+    const pause = now - lastKeyTime;
+    // Solo contar pausas reales de escritura (>200ms), ignorar pausas de pensamiento normales cortas
+    if (pause < 30000 && pause > maxPause) maxPause = pause;
+  }
+  if (e.key === "Backspace") backspaces++;
+  lastKeyTime = now;
+  keyDownTimes[e.key] = now;
+}
+
+function onKeyUp(e) {
+  const down = keyDownTimes[e.key];
+  if (down) {
+    const dur = Date.now() - down;
+    if (dur > 10 && dur < 500) pressDurations.push(dur);
+    delete keyDownTimes[e.key];
+  }
+  updateLiveMetrics();
+}
+
+function onInput() {
+  const val = document.getElementById("textInput").value;
+  // Si borraron todo manualmente, resetear contadores automáticamente
+  if (val.trim() === "") {
+    sessionActive = false;
+    startTime = null; lastKeyTime = null; maxPause = 0;
+    backspaces = 0; pressDurations = []; keyDownTimes = {};
+    document.getElementById("m-wpm").innerHTML    = `0 <span class="unit">WPM</span>`;
+    document.getElementById("m-pause").innerHTML  = `0 <span class="unit">ms</span>`;
+    document.getElementById("m-back").textContent = "0";
+    document.getElementById("m-press").innerHTML  = `— <span class="unit">ms</span>`;
+  }
+  const words = wordCount();
+  document.getElementById("btnAnalyze").disabled = words < 10;
+}
+
+function wordCount() {
+  return document.getElementById("textInput").value.trim()
+    .split(/\s+/).filter(w => w.length > 0).length;
+}
+
+function updateLiveMetrics() {
+  const words   = wordCount();
+  const elapsed = startTime ? (Date.now() - startTime) / 60000 : 0;
+  const wpm     = elapsed > 0 ? Math.round(words / elapsed) : 0;
+  const avgP    = pressDurations.length
+    ? Math.round(pressDurations.reduce((a,b)=>a+b,0) / pressDurations.length)
+    : null;
+
+  document.getElementById("m-wpm").innerHTML    = `${wpm} <span class="unit">WPM</span>`;
+  document.getElementById("m-pause").innerHTML  = `${maxPause} <span class="unit">ms</span>`;
+  document.getElementById("m-back").textContent = backspaces;
+  document.getElementById("m-press").innerHTML  = avgP
+    ? `${avgP} <span class="unit">ms</span>` : `— <span class="unit">ms</span>`;
+}
+
+function getBioMetrics() {
+  const words   = wordCount();
+  const elapsed = startTime ? (Date.now() - startTime) / 60000 : 0.01;
+  const wpm     = Math.round(words / elapsed);
+  const avgP    = pressDurations.length
+    ? pressDurations.reduce((a,b)=>a+b,0) / pressDurations.length : 100;
+  // backspaceRate: borrados por cada 100 chars escritos (más realista que por palabra)
+  const totalChars = document.getElementById("textInput").value.length;
+  const bsRate  = totalChars > 0 ? backspaces / totalChars : 0;
+
+  let anxietySignal = 0;
+  if (wpm > 90)                   anxietySignal += 0.25; // muy rápido
+  if (maxPause > 8000)            anxietySignal += 0.20; // bloqueo prolongado (>8s)
+  if (bsRate > 0.25)              anxietySignal += 0.25; // >25% de chars son borrados
+  if (avgP < 55)                  anxietySignal += 0.15; // teclas muy cortas = tensión
+  if (wpm < 10 && words > 8)     anxietySignal += 0.15; // muy lento con texto suficiente
+
+  return {
+    wpm,
+    maxPause,
+    backspaceRate: Math.round(bsRate * 100),
+    avgPressure: Math.round(avgP),
+    anxietySignal: Math.min(1, anxietySignal)
+  };
+}
+
+// ── Analyze ───────────────────────────────────────────────────────────────────
+const EMOTION_COLORS = {
+  alegría:"#3fb950", tristeza:"#58a6ff", ansiedad:"#d29922",
+  enojo:"#f85149", calma:"#39d0d8", agotamiento:"#6e7681", neutral:"#8b949e"
+};
+const EMOTION_EMOJI = {
+  alegría:"😊", tristeza:"😢", ansiedad:"😰",
+  enojo:"😠", calma:"😌", agotamiento:"😴", neutral:"😐"
+};
+
+let sessionHistory = [];
+let lastAnalysis = null;
+
+async function analyzeAll() {
+  const text = document.getElementById("textInput").value.trim();
+  if (!text) return;
+
+  const btn   = document.getElementById("btnAnalyze");
+  const label = document.getElementById("btnLabel");
+  btn.disabled = true;
+  label.innerHTML = '<span class="spinner"></span> Analizando...';
+
+  try {
+    const res  = await fetch(API + "/analyze", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ text })
+    });
+    const data = await res.json();
+    const bio  = getBioMetrics();
+
+    // ── Diagnóstico unificado ──────────────────────────────────────────────
+    // El resultado final combina texto + biométrico de forma coherente.
+    // Si el texto dice alegría pero el bio dice ansiedad alta, el diagnóstico
+    // final refleja esa tensión en vez de contradecirse.
+    const unified = buildUnifiedDiagnosis(data, bio);
+
+    lastAnalysis = { ...data, bio, unified };
+    renderResult(data, bio, unified);
+    addToHistory(unified, data.overall_score);
+  } catch(e) {
+    document.getElementById("resultSection").innerHTML =
+      `<div class="alert alert-high">⚠️ No se pudo conectar al servidor Python. Asegúrate de que <code>main.py</code> esté corriendo.</div>`;
+  } finally {
+    btn.disabled = false;
+    label.innerHTML = "🔍 Analizar de nuevo";
+  }
+}
+
+// Fusiona emoción de texto + señal biométrica en un diagnóstico único sin contradicciones
+function buildUnifiedDiagnosis(data, bio) {
+  const textEmotion = data.primary_emotion || "neutral";
+  const textRisk    = data.risk_level || "bajo";
+  const bioSignal   = bio.anxietySignal; // 0 a 1
+
+  // Mapa de "peso negativo" de cada emoción (cuánto afecta al riesgo)
+  const emotionNegWeight = {
+    alegría: 0.0, calma: 0.0, neutral: 0.1,
+    agotamiento: 0.4, enojo: 0.5, tristeza: 0.6, ansiedad: 0.8
+  };
+
+  const textNegScore = emotionNegWeight[textEmotion] ?? 0.3;
+  // Riesgo combinado: 65% texto, 35% biométrico
+  const combinedRisk = textNegScore * 0.65 + bioSignal * 0.35;
+
+  // Determinar nivel de riesgo final
+  let finalRisk;
+  if (combinedRisk > 0.55)      finalRisk = "alto";
+  else if (combinedRisk > 0.30) finalRisk = "medio";
+  else                           finalRisk = "bajo";
+
+  // Emoción final: si la bio dice ansiedad alta pero el texto dice alegría,
+  // mostramos "alegría con tensión" usando la emoción de texto + nota bio.
+  // Solo sobreescribimos la emoción si el bio es dominante Y el texto es neutral/vago.
+  let finalEmotion = textEmotion;
+  const textIsPositive = ["alegría", "calma"].includes(textEmotion);
+  if (bioSignal > 0.55 && textIsPositive) {
+    // El texto es positivo pero la forma de escribir indica tensión significativa
+    finalEmotion = textEmotion; // mantenemos lo que el texto dice
+    // pero el riesgo ya fue ajustado arriba
+  }
+
+  // Mensaje explicativo para el usuario
+  let contextNote = "";
+  if (textIsPositive && bioSignal > 0.45) {
+    contextNote = `Tu texto expresa ${textEmotion}, pero tu patrón de escritura muestra indicadores de tensión. Puede que estés procesando algo difícil sin expresarlo directamente.`;
+  } else if (!textIsPositive && bioSignal < 0.2) {
+    contextNote = `Tu texto indica ${textEmotion}, pero tu forma de escribir es tranquila y fluida. La intensidad emocional parece moderada.`;
+  }
+
+  return { finalEmotion, finalRisk, combinedRisk: Math.round(combinedRisk * 100), contextNote };
+}
+
+function renderResult(data, bio, unified) {
+  // Usar diagnóstico unificado para el encabezado
+  const primary = unified.finalEmotion;
+  const risk    = unified.finalRisk;
+  const color   = EMOTION_COLORS[primary] || "#8b949e";
+  const emoji   = EMOTION_EMOJI[primary]  || "😐";
+  const scores  = data.emotions_detected  || {};
+  const recs    = data.full_recommendations || {};
+  const interventions = recs.interventions || [];
+
+  const riskBadge = risk === "alto"  ? "badge-red"   :
+                    risk === "medio" ? "badge-orange" : "badge-green";
+  const riskLabel = { alto:"Riesgo alto", medio:"Riesgo moderado", bajo:"Riesgo bajo" }[risk];
+
+  // Nota de contexto si hay discrepancia texto/bio
+  const contextNoteHTML = unified.contextNote ? `
+    <div class="alert alert-info" style="margin-bottom:14px;font-size:13px">
+      💡 ${unified.contextNote}
+    </div>` : "";
+
+  // Bio insights
+  const bioInsights = buildBioInsights(bio);
+
+  // Intervenciones desde Python — usar la emoción del texto para las recomendaciones
+  const interventionHTML = interventions.length ? `
+    <div class="card-title" style="margin-top:14px">🛠️ Técnicas recomendadas</div>
+    ${interventions.map(iv => `
+      <div class="intervention">
+        <h4>${iv.title}</h4>
+        <p style="font-size:12px;color:var(--text2);margin-bottom:7px">${iv.description}</p>
+        <ol>${(iv.steps||[]).map(s=>`<li>${s}</li>`).join("")}</ol>
+        <div class="meta">⏱ ${iv.duration_min} min · reducción de estrés estimada: ${Math.round(iv.stress_reduction*100)}%</div>
+      </div>`).join("")}` : "";
+
+  // Professional resources
+  const profHTML = (recs.professional_resources || []).length ? `
+    <div class="card-title" style="margin-top:14px">📞 Recursos profesionales (Perú)</div>
+    ${recs.professional_resources.map(r=>`
+      <div class="alert alert-high" style="margin-bottom:7px">
+        <strong>${r.name}</strong> — ${r.contact} · ${r.available}
+      </div>`).join("")}` : "";
+
+  // Log form
+  const logForm = `
+    <div class="divider"></div>
+    <div class="card-title">💾 Guardar esta sesión</div>
+    <div class="log-form">
+      <label>Estado de ánimo (1–10):</label>
+      <input type="range" min="1" max="10" value="5" id="moodRange"
+             oninput="document.getElementById('moodVal').textContent=this.value">
+      <span class="range-val" id="moodVal">5</span>
+      <textarea id="notesTa" placeholder="Notas opcionales..." style="flex:1;min-height:50px"></textarea>
+      <button class="btn-sm" onclick="logSession()">Guardar</button>
+    </div>
+    <div id="logMsg" style="font-size:12px;color:var(--green);margin-top:4px;display:none">✓ Sesión guardada correctamente</div>`;
+
+  document.getElementById("resultSection").innerHTML = `
+    <div class="card">
+      <div class="result-header">
+        <span class="emotion-icon">${emoji}</span>
+        <div>
+          <span class="badge badge-gray" style="color:${color}">${capitalize(primary)}</span>
+          <span class="badge ${riskBadge}" style="margin-left:6px">${riskLabel}</span>
+        </div>
+        <span style="margin-left:auto;font-size:12px;color:var(--text2)">
+          Índice combinado: <strong style="color:${color}">${unified.combinedRisk}%</strong>
+        </span>
+      </div>
+
+      ${contextNoteHTML}
+
+      <div class="card-title">📊 Emociones en el texto</div>
+      ${Object.entries(scores).sort((a,b)=>b[1]-a[1]).map(([e,v])=>`
+        <div class="bar-row">
+          <span class="bar-label">${capitalize(e)}</span>
+          <div class="bar-track">
+            <div class="bar-fill" style="width:${Math.round(v*100)}%;background:${EMOTION_COLORS[e]||'#8b949e'}"></div>
+          </div>
+          <span class="bar-pct">${Math.round(v*100)}%</span>
+        </div>`).join("")}
+
+      <div class="card-title" style="margin-top:16px">✍️ Forma de escribir (estilo del texto)</div>
+      ${buildStyleInsights(data.style_analysis)}
+
+      <div class="card-title" style="margin-top:16px">🎹 Biométrico de escritura</div>
+      ${bioInsights}
+
+      ${interventionHTML}
+      ${profHTML}
+      ${logForm}
+    </div>`;
+}
+
+// Traduce señales de ESTILO DE TEXTO (mayúsculas, signos, fragmentación...)
+// a mensajes legibles. Distinto del biométrico: esto mira el texto final,
+// no la cadencia al teclear.
+function buildStyleInsights(styleAnalysis) {
+  if (!styleAnalysis || !styleAnalysis.style_signals) {
+    return `<div class="alert alert-low">Sin suficiente texto para analizar el estilo.</div>`;
+  }
+  const s = styleAnalysis.style_signals;
+  const m = styleAnalysis.metrics || {};
+  const items = [];
+
+  if (s.intensidad_alta > 0.5)
+    items.push({ lvl:"high", t:`Tono muy intenso (${Math.round(s.intensidad_alta*100)}%) — mayúsculas y/o signos repetidos (${m.exclamation_repeats||0} '!!' detectados). Puede indicar enojo o alteración fuerte.` });
+  else if (s.intensidad_alta > 0.2)
+    items.push({ lvl:"med", t:`Tono algo elevado (${Math.round(s.intensidad_alta*100)}%) — algunas mayúsculas o énfasis notorio.` });
+
+  if (s.fragmentacion > 0.5)
+    items.push({ lvl:"med", t:`Escritura fragmentada (${Math.round(s.fragmentacion*100)}%) — frases muy cortas o puntos suspensivos frecuentes (${m.ellipsis_count||0}). Puede reflejar tristeza o dificultad para expresar la idea completa.` });
+  else if (s.fragmentacion > 0.2)
+    items.push({ lvl:"low", t:`Algo de fragmentación (${Math.round(s.fragmentacion*100)}%) en las frases.` });
+
+  if (s.aceleracion > 0.5)
+    items.push({ lvl:"high", t:`Frases largas y sin pausas (${Math.round(s.aceleracion*100)}%) — patrón típico de pensamiento acelerado, asociado a ansiedad.` });
+  else if (s.aceleracion > 0.2)
+    items.push({ lvl:"med", t:`Cierta aceleración en las frases (${Math.round(s.aceleracion*100)}%).` });
+
+  if (s.desorganizacion > 0.4)
+    items.push({ lvl:"med", t:`Texto algo desorganizado (${Math.round(s.desorganizacion*100)}%) — mezcla irregular de mayúsculas o puntuación pegada. Puede indicar escritura apresurada o alterada.` });
+
+  if (!items.length)
+    items.push({ lvl:"low", t:"Forma de escritura estable, sin patrones de alteración notorios." });
+
+  const cls = { high:"alert-high", med:"alert-med", low:"alert-low" };
+  return items.map(i=>`<div class="alert ${cls[i.lvl]}" style="margin-bottom:7px">${i.t}</div>`).join("");
+}
+
+function buildBioInsights(bio) {
+  const items = [];
+  if (bio.wpm > 80)
+    items.push({ lvl:"med", t:`Velocidad alta (${bio.wpm} WPM) — escritura acelerada, posible agitación.` });
+  else if (bio.wpm > 0 && bio.wpm < 15)
+    items.push({ lvl:"med", t:`Velocidad baja (${bio.wpm} WPM) — posible bloqueo o estado bajo.` });
+  else if (bio.wpm > 0)
+    items.push({ lvl:"low", t:`Velocidad normal (${bio.wpm} WPM) — ritmo de escritura equilibrado.` });
+
+  if (bio.maxPause > 4000)
+    items.push({ lvl:"med", t:`Pausa larga detectada (${bio.maxPause} ms) — posible duda o bloqueo mental.` });
+  if (bio.backspaceRate > 30)
+    items.push({ lvl:"med", t:`Tasa de borrado alta (${bio.backspaceRate}%) — muchas correcciones, posible perfeccionismo/ansiedad.` });
+  else if (bio.backspaceRate > 0)
+    items.push({ lvl:"low", t:`Tasa de borrado normal (${bio.backspaceRate}%).` });
+
+  if (bio.anxietySignal > 0.6)
+    items.push({ lvl:"high", t:`Señal biométrica de ansiedad elevada (${Math.round(bio.anxietySignal*100)}%). Patrón de escritura atípico.` });
+  else if (bio.anxietySignal > 0.3)
+    items.push({ lvl:"med", t:`Señal biométrica moderada (${Math.round(bio.anxietySignal*100)}%). Algunos indicadores de tensión.` });
+  else
+    items.push({ lvl:"low", t:`Señal biométrica baja (${Math.round(bio.anxietySignal*100)}%). Patrón tranquilo.` });
+
+  const cls = { high:"alert-high", med:"alert-med", low:"alert-low" };
+  return items.map(i=>`<div class="alert ${cls[i.lvl]}" style="margin-bottom:7px">${i.t}</div>`).join("");
+}
+
+async function logSession() {
+  if (!lastAnalysis) return;
+  const mood  = parseInt(document.getElementById("moodRange").value);
+  const notes = document.getElementById("notesTa").value.trim();
+  try {
+    await fetch(API + "/log", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ analysis: lastAnalysis, mood_score: mood, notes })
+    });
+    const msg = document.getElementById("logMsg");
+    msg.style.display = "block";
+    setTimeout(() => msg.style.display = "none", 3000);
+  } catch(e) { console.error("Error al guardar:", e); }
+}
+
+function addToHistory(unified, overallScore) {
+  const primary = unified.finalEmotion;
+  const risk    = unified.finalRisk;
+  const color   = EMOTION_COLORS[primary] || "#8b949e";
+  const emoji   = EMOTION_EMOJI[primary]  || "😐";
+  const now     = new Date().toLocaleTimeString("es-PE", { hour:"2-digit", minute:"2-digit" });
+  sessionHistory.unshift({ now, primary, risk, score: Math.round((overallScore||0.5)*100), color, emoji });
+  renderHistory();
+}
+
+function renderHistory() {
+  const el = document.getElementById("histList");
+  if (!sessionHistory.length) return;
+  const riskCls = r => r==="alto" ? "badge-red" : r==="medio" ? "badge-orange" : "badge-green";
+  el.innerHTML = sessionHistory.slice(0,15).map(h=>`
+    <div class="hist-item">
+      <span class="hist-time">${h.now}</span>
+      <span>${h.emoji}</span>
+      <span style="color:${h.color};font-weight:500">${capitalize(h.primary)}</span>
+      <span class="hist-score">Bienestar ${h.score}%</span>
+      <span class="badge ${riskCls(h.risk)}" style="font-size:11px">${h.risk}</span>
+    </div>`).join("");
+}
+
+// ── Summary panel ─────────────────────────────────────────────────────────────
+async function loadSummary() {
+  const el = document.getElementById("summaryContent");
+  el.innerHTML = `<div class="placeholder"><span class="spinner"></span><br>Cargando datos...</div>`;
+  try {
+    const res  = await fetch(API + "/summary");
+    const data = await res.json();
+    renderSummary(data);
+  } catch(e) {
+    el.innerHTML = `<div class="alert alert-high">⚠️ No se pudo conectar al servidor Python.</div>`;
+  }
+}
+
+function renderSummary(data) {
+  const w = data.weekly  || {};
+  const m = data.monthly || {};
+  const alerts = (data.alerts || []);
+  const streak = data.streak || 0;
+
+  const trendIcon = w.trend === "mejorando" ? "📈" : w.trend === "empeorando" ? "📉" : "➡️";
+  const alertsHTML = alerts.map(a=>`<div class="alert alert-info" style="margin-bottom:7px">${a}</div>`).join("");
+
+  document.getElementById("summaryContent").innerHTML = `
+    ${alertsHTML}
+
+    <div class="card">
+      <div class="card-title">📅 Resumen semanal</div>
+      ${w.message ? `<div class="placeholder" style="padding:12px 0">${w.message}</div>` : `
+      <div class="sum-grid">
+        <div class="sum-card">
+          <div class="num">${w.total_entries ?? "—"}</div>
+          <div class="lbl">Registros esta semana</div>
+        </div>
+        <div class="sum-card">
+          <div class="num">${w.average_score !== undefined ? Math.round(w.average_score*100)+"%" : "—"}</div>
+          <div class="lbl">Bienestar promedio</div>
+        </div>
+        <div class="sum-card">
+          <div class="num">${streak} 🔥</div>
+          <div class="lbl">Días consecutivos</div>
+        </div>
+      </div>
+      <div style="margin-top:12px;font-size:13px;color:var(--text2)">
+        ${trendIcon} Tendencia: <strong style="color:var(--text)">${w.trend ?? "—"}</strong>
+        &nbsp;·&nbsp; Emoción dominante: <strong style="color:var(--text)">${capitalize(w.dominant_emotion ?? "—")}</strong>
+        &nbsp;·&nbsp; Días de alto riesgo: <strong style="color:var(--red)">${w.high_risk_days ?? 0}</strong>
+      </div>`}
+    </div>
+
+    <div class="card">
+      <div class="card-title">🗓️ Resumen mensual (30 días)</div>
+      ${m.message ? `<div class="placeholder" style="padding:12px 0">${m.message}</div>` : `
+      <div class="sum-grid">
+        <div class="sum-card">
+          <div class="num">${m.days_monitored ?? "—"}<span class="unit">/30</span></div>
+          <div class="lbl">Días monitoreados</div>
+        </div>
+        <div class="sum-card">
+          <div class="num">${m.average_wellbeing !== undefined ? Math.round(m.average_wellbeing*100)+"%" : "—"}</div>
+          <div class="lbl">Bienestar promedio</div>
+        </div>
+        <div class="sum-card">
+          <div class="num">${m.total_entries ?? "—"}</div>
+          <div class="lbl">Total registros</div>
+        </div>
+      </div>
+      ${m.emotion_distribution ? `
+        <div class="card-title" style="margin-top:14px">Distribución emocional del mes</div>
+        ${Object.entries(m.emotion_distribution).sort((a,b)=>b[1]-a[1]).map(([e,pct])=>`
+          <div class="bar-row">
+            <span class="bar-label">${capitalize(e)}</span>
+            <div class="bar-track">
+              <div class="bar-fill" style="width:${pct}%;background:${EMOTION_COLORS[e]||'#8b949e'}"></div>
+            </div>
+            <span class="bar-pct">${pct}%</span>
+          </div>`).join("")}` : ""}
+      `}
+    </div>`;
+}
+
+
+
+// ── Helpers ───────────────────────────────────────────────────────────────────
+function capitalize(s) { return s ? s.charAt(0).toUpperCase() + s.slice(1) : ""; }
+</script>
+</body>
+</html>
